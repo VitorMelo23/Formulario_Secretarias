@@ -1,0 +1,771 @@
+<!doctype html><html><head><meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+    <style>body{margin:0;padding:16px;box-sizing:border-box;font-family:system-ui,sans-serif;}</style>
+    </head><body><div class="min-h-screen bg-slate-100 px-4 py-8 text-slate-800">
+  <main class="mx-auto max-w-6xl overflow-hidden rounded-2xl bg-white shadow-xl">
+    <header class="bg-slate-900 px-6 py-8 text-white sm:px-10">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-300">Secretaria Municipal de Saúde</p>
+      <h1 class="mt-3 text-3xl font-bold sm:text-4xl">Sempre + Saúde e Compromisso com o Futuro</h1>
+      <p class="mt-3 max-w-3xl text-slate-300">Programa 0004 — acompanhamento mensal de ações, indicador e Plano Estratégico.</p>
+    </header>
+
+    <section class="border-b border-slate-200 px-6 py-5 sm:px-10">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="exportar-excel" type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Baixar registros em Excel</button>
+        <button type="button" data-ir="consolidado" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Consolidado de registros</button>
+        <button type="button" data-ir="plano" class="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Plano Estratégico</button>
+        <span class="text-xs text-slate-500">A exportação inclui ações, indicador e políticas públicas do Plano Estratégico.</span>
+      </div>
+    </section>
+
+    <section id="pagina-inicial" class="space-y-8 px-6 py-8 sm:px-10">
+      <section>
+        <h2 class="mb-4 text-xl font-bold text-slate-900">Indicador</h2>
+        <button type="button" data-indicador="Índice de Desempenho Estratégico da Saúde Municipal" class="w-full rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-400 hover:shadow-md">
+          <span class="mb-3 inline-flex rounded-lg bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-800">Indicador do programa</span>
+          <span class="block text-lg font-bold text-slate-900">Índice de Desempenho Estratégico da Saúde Municipal</span>
+
+        </button>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-xl font-bold text-slate-900">Ações</h2>
+        <div id="lista-acoes" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <section class="grid gap-4 sm:grid-cols-2">
+        <button type="button" data-ir="consolidado" class="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm hover:border-emerald-400 hover:shadow-md">
+          <span class="block font-bold text-slate-900">Consolidado de registros</span>
+          <span class="mt-1 block text-sm text-slate-600">Consulte os lançamentos salvos de ações e do indicador.</span>
+        </button>
+        <button type="button" data-ir="plano" class="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm hover:border-emerald-400 hover:shadow-md">
+          <span class="block font-bold text-slate-900">Plano Estratégico</span>
+          <span class="mt-1 block text-sm text-slate-600">Cadastre e visualize políticas públicas, períodos, metas e resultados esperados.</span>
+        </button>
+      </section>
+    </section>
+
+    <section id="pagina-registro" class="hidden space-y-6 px-6 py-8 sm:px-10">
+      <button type="button" data-voltar class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Voltar ao painel</button>
+      <div class="rounded-xl bg-slate-900 p-5 text-white">
+        <p id="tipo-registro" class="text-xs font-semibold uppercase tracking-wide text-emerald-300"></p>
+        <h2 id="titulo-registro" class="mt-2 text-2xl font-bold"></h2>
+        <p class="mt-2 text-sm text-slate-300">Preencha o período e as medidas acompanhadas. Ao salvar novamente o mesmo item no mesmo período, o lançamento anterior será substituído.</p>
+      </div>
+      <label class="block max-w-sm">
+        <span class="mb-1 block text-sm font-semibold text-slate-700">Mês de referência</span>
+        <input id="mes-referencia" type="month" class="w-full rounded-lg border border-slate-300 px-3 py-2.5">
+      </label>
+      <div id="lista-medidas" class="space-y-4"></div>
+      <div class="flex flex-wrap gap-3 border-t border-slate-200 pt-5">
+        <button id="adicionar-medida" type="button" class="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">＋ Adicionar medida</button>
+        <button id="salvar-registro" type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Salvar registro</button>
+      </div>
+    </section>
+
+    <section id="pagina-consolidado" class="hidden space-y-6 px-6 py-8 sm:px-10">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Consolidado de registros</h2>
+          <p class="mt-1 text-sm text-slate-600">Os lançamentos são organizados por ação, indicador e mês de referência.</p>
+        </div>
+        <button type="button" data-voltar class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Voltar ao painel</button>
+      </div>
+      <div id="consolidado-conteudo" class="space-y-6"></div>
+      <button type="button" data-ir="plano" class="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Abrir Plano Estratégico</button>
+    </section>
+
+    <section id="pagina-plano" class="hidden space-y-6 px-6 py-8 sm:px-10">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Plano Estratégico</h2>
+          <p class="mt-1 text-sm text-slate-600">Cadastre políticas públicas e os resultados que se pretende alcançar.</p>
+        </div>
+        <button type="button" data-voltar class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Voltar ao painel</button>
+      </div>
+
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
+        Os planos cadastrados aparecem no consolidado e também são incluídos na planilha Excel baixada pelo botão “Baixar registros em Excel”.
+      </div>
+
+      <div id="formulario-planos" class="space-y-4"></div>
+      <div class="flex flex-wrap gap-3 border-t border-slate-200 pt-5">
+        <button id="adicionar-plano" type="button" class="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">＋ Adicionar política</button>
+        <button id="salvar-planos" type="button" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Registrar políticas</button>
+      </div>
+
+      <button id="abrir-vitrine-planos" type="button" class="flex w-full items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-left transition hover:border-emerald-400 hover:bg-emerald-100">
+        <span>
+          <span class="block font-bold text-slate-900">Visualizar resultados do Plano Estratégico</span>
+          <span class="mt-1 block text-sm text-slate-600">Consulte os planos em cards ilustrativos com período, atividades, metas e resultados esperados.</span>
+        </span>
+        <span class="shrink-0 text-sm font-semibold text-emerald-700">Abrir →</span>
+      </button>
+
+      <section class="border-t border-slate-200 pt-6">
+        <h3 class="mb-4 text-lg font-bold text-slate-900">Políticas registradas</h3>
+        <div id="planos-salvos" class="grid gap-4 md:grid-cols-2"></div>
+      </section>
+    </section>
+
+    <section id="pagina-vitrine-plano" class="hidden space-y-6 px-6 py-8 sm:px-10">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Programa 0004 · Plano Estratégico</p>
+          <h2 class="mt-1 text-2xl font-bold text-slate-900">Resultados esperados</h2>
+          <p class="mt-1 text-sm text-slate-600">Políticas públicas, períodos, metas e resultados pretendidos.</p>
+        </div>
+        <button id="voltar-vitrine-planos" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Voltar ao Plano Estratégico</button>
+      </div>
+      <div id="vitrine-planos-saude" class="grid gap-5 md:grid-cols-2"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const acoes = [
+        ["1004", "Investimento na Atenção Primária em Saúde"],
+        ["1005", "Investimento na Atenção de Média e Alta Complexidade Ambulatorial e Hospitalar"],
+        ["2030", "Despesa sob regime de adiantamento — Secretaria Municipal de Saúde"],
+        ["2031", "Gestão administrativa da Secretaria Municipal de Saúde"],
+        ["2033", "Formação continuada e permanente em saúde"],
+        ["2034", "Fortalecimento da participação social no SUS"],
+        ["2035", "Ferramentas digitais na rede de saúde"],
+        ["2036", "Saúde ocupacional e medicina do trabalho"],
+        ["2038", "Serviços da Atenção Primária à Saúde"],
+        ["2039", "Atenção em saúde bucal"],
+        ["2041", "Serviços da especializada"],
+        ["2042", "Saúde mental"],
+        ["2043", "Serviço de atendimento móvel"],
+        ["2044", "Atendimento de urgência e emergência"],
+        ["2046", "Serviços da Assistência Farmacêutica"],
+        ["2048", "Serviços da Vigilância Sanitária"],
+        ["2050", "Serviços da Vigilância Epidemiológica"],
+        ["2051", "Tratamento, prevenção e promoção em saúde das IST/AIDS"],
+        ["2052", "Cobertura vacinal de imunobiológicos"],
+        ["2053", "Zoonoses — Vigilância Epidemiológica"]
+      ];
+
+      const sugestoes = {
+        "1004": [
+          ["Unidades de saúde com investimento em andamento", "Conte unidades com obra, aquisição ou intervenção em andamento no mês.", "unidades"],
+          ["Etapas de investimento concluídas", "Registre etapas concluídas conforme cronograma, medição ou comprovante.", "etapas"],
+          ["Medições ou vistorias realizadas", "Conte medições e vistorias técnicas realizadas no período.", "medições/vistorias"]
+        ],
+        "1005": [
+          ["Unidades ou serviços contemplados por investimento", "Registre unidades ou serviços beneficiados por investimentos no mês.", "unidades/serviços"],
+          ["Etapas de investimento concluídas", "Registre etapas concluídas conforme cronograma, medição ou comprovante.", "etapas"],
+          ["Medições ou vistorias realizadas", "Conte medições e vistorias técnicas realizadas no período.", "medições/vistorias"]
+        ],
+        "2030": [
+          ["Adiantamentos concedidos no mês", "Conte adiantamentos autorizados e efetivamente concedidos no período.", "adiantamentos"],
+          ["Prestações de contas analisadas", "Conte prestações de contas analisadas no mês.", "prestações de contas"]
+        ],
+        "2031": [
+          ["Demandas administrativas atendidas", "Conte solicitações administrativas concluídas e registradas no período.", "demandas"],
+          ["Processos administrativos instruídos ou encaminhados", "Conte processos com instrução ou encaminhamento formal no mês.", "processos"]
+        ],
+        "2033": [
+          ["Ações de formação realizadas", "Conte cursos, oficinas ou encontros de formação realizados no período.", "ações formativas"],
+          ["Participantes em formação", "Conte participantes com presença registrada nas atividades.", "participantes"]
+        ],
+        "2034": [
+          ["Reuniões ou atividades de participação social", "Conte reuniões, conferências ou atividades de participação social realizadas.", "atividades"],
+          ["Participantes registrados", "Informe participantes conforme lista de presença ou registro equivalente.", "participantes"]
+        ],
+        "2035": [
+          ["Ferramentas digitais implantadas ou mantidas", "Registre ferramentas digitais implantadas, atualizadas ou mantidas no período.", "ferramentas"],
+          ["Unidades atendidas por ferramenta digital", "Conte unidades de saúde atendidas pela solução digital.", "unidades"]
+        ],
+        "2036": [
+          ["Atendimentos de saúde ocupacional realizados", "Conte atendimentos ocupacionais efetivamente realizados no mês.", "atendimentos"],
+          ["Ações de medicina do trabalho realizadas", "Registre ações, exames ou avaliações ocupacionais realizados.", "ações"]
+        ],
+        "2038": [
+          ["Atendimentos realizados na Atenção Primária", "Registre atendimentos realizados conforme os sistemas ou relatórios da rede.", "atendimentos"],
+          ["Unidades com serviço ativo", "Conte unidades que ofertaram serviços de Atenção Primária no período.", "unidades"]
+        ],
+        "2039": [
+          ["Atendimentos de saúde bucal realizados", "Conte atendimentos odontológicos realizados no mês.", "atendimentos"],
+          ["Ações de saúde bucal realizadas", "Registre ações coletivas ou educativas realizadas no período.", "ações"]
+        ],
+        "2041": [
+          ["Atendimentos especializados realizados", "Registre atendimentos efetivamente realizados conforme os sistemas disponíveis.", "atendimentos"],
+          ["Procedimentos especializados realizados", "Conte procedimentos concluídos no período.", "procedimentos"]
+        ],
+        "2042": [
+          ["Atendimentos em saúde mental realizados", "Conte atendimentos registrados nos serviços de saúde mental.", "atendimentos"],
+          ["Usuários acompanhados", "Informe usuários distintos acompanhados no período, evitando duplicidade quando possível.", "usuários"]
+        ],
+        "2043": [
+          ["Atendimentos móveis realizados", "Conte atendimentos realizados pelo serviço móvel conforme os registros.", "atendimentos"],
+          ["Ocorrências atendidas", "Informe ocorrências atendidas no período.", "ocorrências"]
+        ],
+        "2044": [
+          ["Atendimentos de urgência e emergência", "Registre atendimentos realizados nos serviços de urgência e emergência.", "atendimentos"],
+          ["Ocorrências atendidas", "Conte ocorrências atendidas conforme registro do serviço.", "ocorrências"]
+        ],
+        "2046": [
+          ["Dispensações de medicamentos realizadas", "Conte dispensações registradas no período.", "dispensações"],
+          ["Usuários atendidos pela Assistência Farmacêutica", "Informe usuários atendidos conforme registros disponíveis.", "usuários"]
+        ],
+        "2048": [
+          ["Ações de Vigilância Sanitária realizadas", "Conte inspeções, vistorias ou outras ações concluídas no mês.", "ações"],
+          ["Estabelecimentos fiscalizados", "Conte estabelecimentos fiscalizados conforme registros.", "estabelecimentos"]
+        ],
+        "2050": [
+          ["Ações de Vigilância Epidemiológica realizadas", "Registre investigações, monitoramentos ou ações realizadas no período.", "ações"],
+          ["Notificações acompanhadas", "Conte notificações acompanhadas conforme sistema ou registro oficial.", "notificações"]
+        ],
+        "2051": [
+          ["Ações de prevenção e promoção em IST/AIDS", "Conte ações de prevenção, orientação ou promoção realizadas no período.", "ações"],
+          ["Pessoas alcançadas", "Informe pessoas alcançadas conforme os registros disponíveis.", "pessoas"]
+        ],
+        "2052": [
+          ["Doses de imunobiológicos aplicadas", "Registre doses aplicadas no período conforme sistema de vacinação.", "doses"],
+          ["Ações de vacinação realizadas", "Conte ações ou campanhas de vacinação realizadas no mês.", "ações"]
+        ],
+        "2053": [
+          ["Ações de vigilância de zoonoses realizadas", "Conte ações de prevenção, controle ou vigilância realizadas.", "ações"],
+          ["Atendimentos ou ocorrências acompanhados", "Registre atendimentos ou ocorrências acompanhados conforme os registros.", "ocorrências"]
+        ]
+      };
+
+      const registros = [];
+      const politicas = [];
+      let itemAtual = null;
+      let tipoAtual = "";
+
+      const inicial = document.getElementById("pagina-inicial");
+      const paginaRegistro = document.getElementById("pagina-registro");
+      const paginaConsolidado = document.getElementById("pagina-consolidado");
+      const paginaPlano = document.getElementById("pagina-plano");
+      const paginaVitrinePlano = document.getElementById("pagina-vitrine-plano");
+      const listaMedidas = document.getElementById("lista-medidas");
+
+      function mostrarPagina(pagina) {
+        [inicial, paginaRegistro, paginaConsolidado, paginaPlano, paginaVitrinePlano].forEach((el) => el.classList.add("hidden"));
+        pagina.classList.remove("hidden");
+        window.scrollTo(0, 0);
+      }
+
+      function montarAcoes() {
+        const lista = document.getElementById("lista-acoes");
+        acoes.forEach(([codigo, nome]) => {
+          if (["0003", "0004", "2032", "2037", "2040", "2045", "2047", "2049"].includes(codigo)) return;
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.className = "rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-md";
+          const selo = document.createElement("span");
+          selo.className = "mb-3 inline-flex rounded-lg bg-emerald-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-800";
+          selo.textContent = `Ação ${codigo}`;
+          const titulo = document.createElement("span");
+          titulo.className = "block font-bold text-slate-900";
+          titulo.textContent = nome;
+          botao.append(selo, titulo);
+          botao.addEventListener("click", () => abrirRegistro("Ação", { codigo, nome }));
+          lista.appendChild(botao);
+        });
+      }
+
+      function medidasIniciais(tipo, item) {
+        if (tipo === "Indicador") {
+          return [
+            {
+              nome: "Índice de Desempenho Estratégico da Saúde Municipal",
+              descricao: "Informe o valor do indicador apurado para o mês e, se necessário, a fonte de comprovação.",
+              unidade: "índice",
+              quantidade: ""
+            }
+          ];
+        }
+        return (sugestoes[item.codigo] || [["Atividade realizada", "Descreva o serviço ou atividade acompanhado no mês.", "registros"]])
+          .map(([nome, descricao, unidade]) => ({ nome, descricao, unidade, quantidade: "" }));
+      }
+
+      function abrirRegistro(tipo, item) {
+        tipoAtual = tipo;
+        itemAtual = item;
+        document.getElementById("tipo-registro").textContent = tipo === "Ação" ? `Ação ${item.codigo}` : "Indicador do programa";
+        document.getElementById("titulo-registro").textContent = item.nome;
+        const agora = new Date();
+        document.getElementById("mes-referencia").value = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+        const anterior = registros.find((r) =>
+          r.tipo === tipo &&
+          r.codigo === (item.codigo || "") &&
+          r.referencia === item.nome &&
+          r.mes === document.getElementById("mes-referencia").value
+        );
+        desenharMedidas(anterior ? anterior.medidas : medidasIniciais(tipo, item));
+        mostrarPagina(paginaRegistro);
+      }
+
+      function desenharMedidas(medidas) {
+        listaMedidas.innerHTML = "";
+        medidas.forEach((medida, indice) => {
+          const card = document.createElement("article");
+          card.className = "rounded-xl border border-slate-200 p-5";
+          const cabecalho = document.createElement("div");
+          cabecalho.className = "mb-4 flex items-center justify-between gap-3";
+          const h3 = document.createElement("h3");
+          h3.className = "font-bold text-slate-800";
+          h3.textContent = `Medida ${indice + 1}`;
+          cabecalho.appendChild(h3);
+
+          if (medidas.length > 1) {
+            const remover = document.createElement("button");
+            remover.type = "button";
+            remover.className = "rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50";
+            remover.textContent = "Remover";
+            remover.addEventListener("click", () => {
+              const atuais = lerMedidas();
+              atuais.splice(indice, 1);
+              desenharMedidas(atuais);
+            });
+            cabecalho.appendChild(remover);
+          }
+
+          const grid = document.createElement("div");
+          grid.className = "grid gap-4 sm:grid-cols-2";
+          const campos = [
+            ["Nome do serviço ou medida", "nome", "text", medida.nome || ""],
+            ["Descrição / critério / fonte", "descricao", "text", medida.descricao || ""],
+            ["Unidade", "unidade", "text", medida.unidade || ""],
+            ["Quantidade ou valor apurado", "quantidade", "text", medida.quantidade || ""]
+          ];
+
+          campos.forEach(([rotulo, chave, tipoCampo, valor]) => {
+            const label = document.createElement("label");
+            label.className = "block";
+            const span = document.createElement("span");
+            span.className = "mb-1 block text-xs font-semibold uppercase text-slate-500";
+            span.textContent = rotulo;
+            const input = document.createElement("input");
+            input.type = tipoCampo;
+            input.dataset.campoMedida = chave;
+            input.className = "w-full rounded-lg border border-slate-300 px-3 py-2.5";
+            input.value = valor;
+            label.append(span, input);
+            grid.appendChild(label);
+          });
+
+          card.append(cabecalho, grid);
+          listaMedidas.appendChild(card);
+        });
+      }
+
+      function lerMedidas() {
+        return Array.from(listaMedidas.querySelectorAll("article")).map((card) => {
+          const dados = {};
+          card.querySelectorAll("[data-campo-medida]").forEach((campo) => {
+            dados[campo.dataset.campoMedida] = campo.value.trim();
+          });
+          return dados;
+        });
+      }
+
+      document.getElementById("adicionar-medida").addEventListener("click", () => {
+        const medidas = lerMedidas();
+        medidas.push({ nome: "", descricao: "", unidade: "", quantidade: "" });
+        desenharMedidas(medidas);
+      });
+
+      document.getElementById("salvar-registro").addEventListener("click", () => {
+        const mes = document.getElementById("mes-referencia").value;
+        const medidas = lerMedidas().filter((m) => m.nome || m.quantidade);
+
+        if (!mes) {
+          alert("Selecione o mês de referência.");
+          return;
+        }
+        if (!medidas.length || medidas.some((m) => !m.nome || !m.quantidade)) {
+          alert("Preencha o nome e a quantidade ou valor de cada medida iniciada.");
+          return;
+        }
+
+        const registro = {
+          tipo: tipoAtual,
+          codigo: itemAtual.codigo || "",
+          referencia: itemAtual.nome,
+          mes,
+          medidas
+        };
+
+        const indice = registros.findIndex((r) =>
+          r.tipo === registro.tipo &&
+          r.codigo === registro.codigo &&
+          r.referencia === registro.referencia &&
+          r.mes === registro.mes
+        );
+
+        if (indice >= 0) registros[indice] = registro;
+        else registros.push(registro);
+
+        desenharConsolidado();
+        mostrarPagina(inicial);
+        alert(indice >= 0 ? "O lançamento existente para este item e mês foi atualizado." : "Registro salvo.");
+      });
+
+      function formatarMes(mes) {
+        if (!mes || !mes.includes("-")) return mes || "";
+        const [ano, numero] = mes.split("-");
+        return `${numero}/${ano}`;
+      }
+
+      function desenharConsolidado() {
+        const alvo = document.getElementById("consolidado-conteudo");
+        alvo.innerHTML = "";
+
+        if (!registros.length) {
+          const vazio = document.createElement("p");
+          vazio.className = "rounded-xl bg-slate-50 p-5 text-sm text-slate-500";
+          vazio.textContent = "Ainda não há registros de ações ou indicadores.";
+          alvo.appendChild(vazio);
+        } else {
+          const grupos = new Map();
+          registros.forEach((r) => {
+            const chave = `${r.tipo}|${r.codigo}|${r.referencia}`;
+            if (!grupos.has(chave)) grupos.set(chave, []);
+            grupos.get(chave).push(r);
+          });
+
+          grupos.forEach((itens) => {
+            const primeiro = itens[0];
+            const card = document.createElement("article");
+            card.className = "rounded-xl border border-slate-200 p-5";
+            const titulo = document.createElement("h3");
+            titulo.className = "font-bold text-slate-900";
+            titulo.textContent = primeiro.tipo === "Ação"
+              ? `Ação ${primeiro.codigo} — ${primeiro.referencia}`
+              : primeiro.referencia;
+            card.appendChild(titulo);
+
+            itens.sort((a, b) => a.mes.localeCompare(b.mes)).forEach((r) => {
+              const bloco = document.createElement("div");
+              bloco.className = "mt-4 border-t border-slate-200 pt-3";
+              const periodo = document.createElement("h4");
+              periodo.className = "text-sm font-semibold text-emerald-800";
+              periodo.textContent = `Referência: ${formatarMes(r.mes)}`;
+              bloco.appendChild(periodo);
+
+              r.medidas.forEach((m) => {
+                const linha = document.createElement("p");
+                linha.className = "mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-700";
+                const nome = document.createElement("span");
+                nome.textContent = `${m.nome}${m.unidade ? ` (${m.unidade})` : ""}`;
+                const quantidade = document.createElement("strong");
+                quantidade.textContent = m.quantidade;
+                linha.append(nome, quantidade);
+                bloco.appendChild(linha);
+
+                if (m.descricao) {
+                  const detalhe = document.createElement("p");
+                  detalhe.className = "mt-1 text-xs text-slate-500";
+                  detalhe.textContent = m.descricao;
+                  bloco.appendChild(detalhe);
+                }
+              });
+              card.appendChild(bloco);
+            });
+            alvo.appendChild(card);
+          });
+        }
+
+        const blocoPlanos = document.createElement("section");
+        blocoPlanos.className = "border-t border-slate-200 pt-5";
+        const tituloPlanos = document.createElement("h3");
+        tituloPlanos.className = "mb-3 text-lg font-bold text-slate-900";
+        tituloPlanos.textContent = "Plano Estratégico";
+        blocoPlanos.appendChild(tituloPlanos);
+
+        if (!politicas.length) {
+          const vazio = document.createElement("p");
+          vazio.className = "text-sm text-slate-500";
+          vazio.textContent = "Ainda não há políticas públicas registradas.";
+          blocoPlanos.appendChild(vazio);
+        } else {
+          politicas.forEach((p) => {
+            const card = document.createElement("article");
+            card.className = "mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4";
+            const h4 = document.createElement("h4");
+            h4.className = "font-bold text-slate-900";
+            h4.textContent = p.acao || "Política pública sem título";
+            card.appendChild(h4);
+
+            [["Período", p.periodo], ["O que será feito", p.descricao], ["Meta", p.meta], ["Resultado esperado", p.resultado]].forEach(([labelText, value]) => {
+              if (!value) return;
+              const pEl = document.createElement("p");
+              pEl.className = "mt-2 text-sm text-slate-700";
+              const strong = document.createElement("strong");
+              strong.textContent = `${labelText}: `;
+              pEl.append(strong, document.createTextNode(value));
+              card.appendChild(pEl);
+            });
+            blocoPlanos.appendChild(card);
+          });
+        }
+        alvo.appendChild(blocoPlanos);
+      }
+
+      function criarFormularioPlano(dados = {}) {
+        const article = document.createElement("article");
+        article.className = "space-y-4 rounded-xl border border-slate-200 p-5";
+        article.dataset.formPlano = "";
+
+        const titulo = document.createElement("h3");
+        titulo.className = "font-bold text-slate-800";
+        titulo.textContent = "Política pública";
+        article.appendChild(titulo);
+
+        const campos = [
+          ["Ação ou política pública", "acao", "Ex.: ampliação do acesso a consultas especializadas"],
+          ["Período", "periodo", "Ex.: janeiro a dezembro de 2027"],
+          ["O que será feito", "descricao", "Descreva as ações previstas."],
+          ["Meta — o que se pretende atingir", "meta", "Informe público, quantidade ou alcance pretendido."],
+          ["Resultado esperado", "resultado", "Descreva o resultado esperado e como será verificado."]
+        ];
+
+        campos.forEach(([rotulo, chave, placeholder]) => {
+          const label = document.createElement("label");
+          label.className = "block";
+          const span = document.createElement("span");
+          span.className = "mb-1 block text-sm font-semibold text-slate-700";
+          span.textContent = rotulo;
+          const campo = chave === "descricao" || chave === "meta" || chave === "resultado"
+            ? document.createElement("textarea")
+            : document.createElement("input");
+          campo.dataset.campoPlano = chave;
+          campo.className = "w-full rounded-lg border border-slate-300 px-3 py-2.5";
+          campo.placeholder = placeholder;
+          if (campo.tagName === "TEXTAREA") campo.rows = chave === "meta" ? 2 : 3;
+          campo.value = dados[chave] || "";
+          label.append(span, campo);
+          article.appendChild(label);
+        });
+
+        return article;
+      }
+
+      document.getElementById("adicionar-plano").addEventListener("click", () => {
+        document.getElementById("formulario-planos").appendChild(criarFormularioPlano());
+      });
+
+      function desenharPlanosSalvos() {
+        const alvo = document.getElementById("planos-salvos");
+        alvo.innerHTML = "";
+
+        if (!politicas.length) {
+          const vazio = document.createElement("p");
+          vazio.className = "text-sm text-slate-500";
+          vazio.textContent = "Ainda não há planos registrados.";
+          alvo.appendChild(vazio);
+          return;
+        }
+
+        politicas.forEach((p, indice) => {
+          const card = document.createElement("article");
+          card.className = "rounded-xl border border-slate-200 p-5";
+          const h3 = document.createElement("h3");
+          h3.className = "font-bold text-slate-900";
+          h3.textContent = p.acao || `Política pública ${indice + 1}`;
+          card.appendChild(h3);
+
+          [["Período", p.periodo], ["O que será feito", p.descricao], ["Meta", p.meta], ["Resultado esperado", p.resultado]].forEach(([rotulo, valor]) => {
+            if (!valor) return;
+            const pEl = document.createElement("p");
+            pEl.className = "mt-2 text-sm leading-6 text-slate-700";
+            const strong = document.createElement("strong");
+            strong.textContent = `${rotulo}: `;
+            pEl.append(strong, document.createTextNode(valor));
+            card.appendChild(pEl);
+          });
+          alvo.appendChild(card);
+        });
+      }
+
+      function desenharVitrinePlanos() {
+        const alvo = document.getElementById("vitrine-planos-saude");
+        alvo.innerHTML = "";
+
+        if (!politicas.length) {
+          const vazio = document.createElement("article");
+          vazio.className = "rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 p-8 text-center md:col-span-2";
+          const titulo = document.createElement("h3");
+          titulo.className = "font-bold text-slate-900";
+          titulo.textContent = "Nenhuma política pública registrada";
+          const texto = document.createElement("p");
+          texto.className = "mt-2 text-sm leading-6 text-slate-600";
+          texto.textContent = "Cadastre uma política no Plano Estratégico e registre-a para visualizar seus campos.";
+          vazio.append(titulo, texto);
+          alvo.appendChild(vazio);
+          return;
+        }
+
+        const campos = [
+          ["📅", "Período", "periodo", "border-emerald-200 bg-emerald-50"],
+          ["🛠️", "O que será feito", "descricao", "border-sky-200 bg-sky-50"],
+          ["🎯", "Meta — o que se pretende atingir", "meta", "border-amber-200 bg-amber-50"],
+          ["📈", "Resultado esperado", "resultado", "border-violet-200 bg-violet-50"]
+        ];
+
+        politicas.forEach((politica, indice) => {
+          const card = document.createElement("article");
+          card.className = "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md";
+
+          const cabecalho = document.createElement("header");
+          cabecalho.className = "bg-slate-900 px-5 py-5 text-white sm:px-6";
+          const identificacao = document.createElement("p");
+          identificacao.className = "text-xs font-bold uppercase tracking-[0.16em] text-emerald-300";
+          identificacao.textContent = `Plano Estratégico · ${String(indice + 1).padStart(2, "0")}`;
+          const titulo = document.createElement("h3");
+          titulo.className = "mt-2 text-xl font-bold";
+          titulo.textContent = politica.acao || "Política pública sem título";
+          cabecalho.append(identificacao, titulo);
+          card.appendChild(cabecalho);
+
+          const conteudo = document.createElement("div");
+          conteudo.className = "grid gap-3 p-5 sm:grid-cols-2";
+
+          campos.forEach(([icone, rotulo, chave, estilo]) => {
+            const bloco = document.createElement("section");
+            bloco.className = `rounded-xl border p-4 ${estilo}`;
+            const linha = document.createElement("div");
+            linha.className = "flex items-center gap-2";
+            const simbolo = document.createElement("span");
+            simbolo.className = "text-xl";
+            simbolo.setAttribute("aria-hidden", "true");
+            simbolo.textContent = icone;
+            const tituloCampo = document.createElement("h4");
+            tituloCampo.className = "text-xs font-bold uppercase tracking-wide text-slate-600";
+            tituloCampo.textContent = rotulo;
+            linha.append(simbolo, tituloCampo);
+            const textoCampo = document.createElement("p");
+            textoCampo.className = "mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-800";
+            textoCampo.textContent = politica[chave] || "Não informado";
+            bloco.append(linha, textoCampo);
+            conteudo.appendChild(bloco);
+          });
+
+          card.appendChild(conteudo);
+          alvo.appendChild(card);
+        });
+      }
+
+      document.getElementById("abrir-vitrine-planos").addEventListener("click", () => {
+        desenharVitrinePlanos();
+        mostrarPagina(paginaVitrinePlano);
+      });
+
+      document.getElementById("voltar-vitrine-planos").addEventListener("click", () => {
+        mostrarPagina(paginaPlano);
+      });
+
+      document.getElementById("salvar-planos").addEventListener("click", () => {
+        const novos = Array.from(document.querySelectorAll("[data-form-plano]")).map((form) => {
+          const p = {};
+          form.querySelectorAll("[data-campo-plano]").forEach((campo) => {
+            p[campo.dataset.campoPlano] = campo.value.trim();
+          });
+          return p;
+        }).filter((p) => Object.values(p).some(Boolean));
+
+        if (!novos.length) {
+          alert("Preencha pelo menos um campo de uma política pública antes de registrar.");
+          return;
+        }
+
+        politicas.push(...novos);
+        document.getElementById("formulario-planos").innerHTML = "";
+        document.getElementById("formulario-planos").appendChild(criarFormularioPlano());
+        desenharPlanosSalvos();
+        desenharConsolidado();
+        alert("Políticas públicas registradas. Elas também serão incluídas na exportação Excel.");
+      });
+
+      function escaparXml(valor) {
+        return String(valor ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function baixarExcel() {
+        const linhas = [
+          ["Tipo de registro", "Código", "Referência", "Mês", "Serviço / campo", "Descrição / período", "Quantidade / meta", "Resultado esperado"]
+        ];
+
+        registros.forEach((r) => {
+          r.medidas.forEach((m) => linhas.push([
+            r.tipo,
+            r.codigo,
+            r.referencia,
+            r.mes,
+            m.nome,
+            m.descricao,
+            `${m.quantidade}${m.unidade ? ` ${m.unidade}` : ""}`,
+            ""
+          ]));
+        });
+
+        politicas.forEach((p, indice) => {
+          linhas.push(["Plano Estratégico", `Plano ${indice + 1}`, p.acao, p.periodo, "O que será feito", p.descricao, p.meta, p.resultado]);
+        });
+
+        if (linhas.length === 1) {
+          linhas.push(["Sem registros", "", "", "", "", "", "", ""]);
+        }
+
+        const xmlRows = linhas.map((linha) =>
+          `<Row>${linha.map((valor) => `<Cell><Data ss:Type="String">${escaparXml(valor)}</Data></Cell>`).join("")}</Row>`
+        ).join("");
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Registros Saúde"><Table>${xmlRows}</Table></Worksheet>
+</Workbook>`;
+
+        const blob = new Blob(["\uFEFF", xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "registros-programa-saude.xls";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("exportar-excel").addEventListener("click", baixarExcel);
+
+      document.querySelectorAll("[data-indicador]").forEach((botao) => {
+        botao.addEventListener("click", () => abrirRegistro("Indicador", { nome: botao.dataset.indicador }));
+      });
+
+      document.querySelectorAll("[data-ir]").forEach((botao) => {
+        botao.addEventListener("click", () => {
+          if (botao.dataset.ir === "consolidado") {
+            desenharConsolidado();
+            mostrarPagina(paginaConsolidado);
+          } else {
+            desenharPlanosSalvos();
+            if (!document.querySelector("[data-form-plano]")) {
+              document.getElementById("formulario-planos").appendChild(criarFormularioPlano());
+            }
+            mostrarPagina(paginaPlano);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-voltar]").forEach((botao) => {
+        botao.addEventListener("click", () => mostrarPagina(inicial));
+      });
+
+      montarAcoes();
+      desenharPlanosSalvos();
+    })();
+  </script>
+</div></body></html>
